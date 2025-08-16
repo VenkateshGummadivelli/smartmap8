@@ -3,6 +3,7 @@ import { Map } from './components/Map';
 import { Chat } from './components/Chat';
 import { MessageSquare } from 'lucide-react';
 import { getAIResponse } from './lib/ai';
+import { getWeather } from './lib/weather';
 import { getDirections } from './lib/directions';
 import { LatLngExpression } from 'leaflet';
 import debounce from 'lodash/debounce';
@@ -137,7 +138,7 @@ function App() {
 
         const response = await getAIResponse(message);
         
-        if (response.type === 'location') {
+  if (response.type === 'location') {
           const coordinates = validateCoordinates(response.coordinates[0], response.coordinates[1]);
           setMarkers([{
             id: uuidv4(),
@@ -156,6 +157,39 @@ function App() {
             isUser: false,
             timestamp: Date.now()
           }]);
+        } else if (response.type === 'weather') {
+          const coordinates = validateCoordinates(response.coordinates[0], response.coordinates[1]);
+          setMarkers([{
+            id: uuidv4(),
+            position: coordinates,
+            popup: `${response.place}\n${response.description}`
+          }]);
+          setMapCenter(coordinates);
+          setZoom(13);
+          setRoute(undefined);
+
+          try {
+            const weather = await getWeather(coordinates[0], coordinates[1]);
+            const weatherMsg = `Weather for ${response.place} (${coordinates[0].toFixed(2)}, ${coordinates[1].toFixed(2)}):\n\n` +
+              `Temperature: ${weather.current_weather.temperature}°C\n` +
+              `Windspeed: ${weather.current_weather.windspeed} km/h\n` +
+              `Wind direction: ${weather.current_weather.winddirection}°\n` +
+              `Time: ${weather.current_weather.time}\n` +
+              `Timezone: ${weather.timezone}`;
+            setMessages(prev => [...prev, {
+              id: uuidv4(),
+              text: weatherMsg,
+              isUser: false,
+              timestamp: Date.now()
+            }]);
+          } catch (err) {
+            setMessages(prev => [...prev, {
+              id: uuidv4(),
+              text: `Could not fetch weather data for ${response.place}.`,
+              isUser: false,
+              timestamp: Date.now()
+            }]);
+          }
         } else if (response.type === 'route') {
           const start = validateCoordinates(response.waypoints[0][0], response.waypoints[0][1]);
           const end = validateCoordinates(response.waypoints[1][0], response.waypoints[1][1]);
