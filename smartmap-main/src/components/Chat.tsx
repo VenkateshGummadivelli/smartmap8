@@ -1,4 +1,6 @@
 import React, { useState } from 'react';
+import { AstronomyInfo } from './AstronomyInfo';
+import { WeatherInfo } from './WeatherInfo';
 import { Send } from 'lucide-react';
 
 interface ChatProps {
@@ -41,7 +43,32 @@ export function Chat({ onSendMessage, messages, isLoading }: ChatProps) {
                   : 'bg-gray-100 text-gray-800'
               }`}
             >
-              <div className="whitespace-pre-wrap">{message.text}</div>
+              {/* Astronomy message detection and rendering */}
+              {message.text.startsWith('Astronomy for') ? (() => {
+                // Extract values from message.text
+                const sunrise = message.text.match(/Sunrise: ([^\n]+)/)?.[1];
+                const sunset = message.text.match(/Sunset: ([^\n]+)/)?.[1];
+                const solarNoon = message.text.match(/Solar Noon: ([^\n]+)/)?.[1];
+                const dayLength = message.text.match(/Day Length: ([^\n]+)/)?.[1];
+                const moonPhase = message.text.match(/Moon Phase: ([^\n]+)/)?.[1];
+                if (sunrise && sunset && solarNoon && dayLength && moonPhase) {
+                  return <AstronomyInfo sunrise={sunrise} sunset={sunset} solarNoon={solarNoon} dayLength={dayLength} moonPhase={moonPhase} />;
+                }
+                return <div className="whitespace-pre-wrap">{message.text}</div>;
+              })()
+              : message.text.startsWith('Weather for') ? (() => {
+                // Extract values from message.text
+                const temperature = Number(message.text.match(/Temperature: ([^°]+)/)?.[1]);
+                const windspeed = Number(message.text.match(/Windspeed: ([^ ]+)/)?.[1]);
+                const winddirection = Number(message.text.match(/Wind direction: ([^°]+)/)?.[1]);
+                const time = message.text.match(/Time: ([^\n]+)/)?.[1];
+                const timezone = message.text.match(/Timezone: ([^\n]+)/)?.[1];
+                if (!isNaN(temperature) && !isNaN(windspeed) && !isNaN(winddirection) && time && timezone) {
+                  return <WeatherInfo temperature={temperature} windspeed={windspeed} winddirection={winddirection} time={time} timezone={timezone} />;
+                }
+                return <div className="whitespace-pre-wrap">{message.text}</div>;
+              })()
+              : <div className="whitespace-pre-wrap">{message.text}</div>}
               {message.status === 'sending' && (
                 <div className="text-xs opacity-70 mt-1">Sending...</div>
               )}

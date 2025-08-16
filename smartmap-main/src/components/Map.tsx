@@ -26,6 +26,7 @@ interface MapProps {
   route?: LatLngExpression[];
   zoom: number;
   onZoomChange: (zoom: number) => void;
+  isNight?: boolean;
 }
 
 function MapUpdater({ center }: { center: LatLngExpression }) {
@@ -47,69 +48,83 @@ function ZoomHandler({ onZoomChange }: { onZoomChange: (zoom: number) => void })
   return null;
 }
 
-export function Map({ center, markers = [], route, zoom, onZoomChange }: MapProps) {
+export function Map({ center, markers = [], route, zoom, onZoomChange, isNight }: MapProps) {
   return (
-    <MapContainer 
-      center={center} 
-      zoom={zoom} 
-      className="w-full h-full"
-    >
-      <MapUpdater center={center} />
-      <ZoomHandler onZoomChange={onZoomChange} />
-      
-      <LayersControl position="topright">
-        {/* Default OpenStreetMap layer */}
-        <LayersControl.BaseLayer checked name="OpenStreetMap">
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-          />
-        </LayersControl.BaseLayer>
+    <div className="relative w-full h-full">
+      <MapContainer 
+        center={center} 
+        zoom={zoom} 
+        className="w-full h-full"
+      >
+        <MapUpdater center={center} />
+        <ZoomHandler onZoomChange={onZoomChange} />
+        <LayersControl position="topright">
+          {/* Default OpenStreetMap layer */}
+          <LayersControl.BaseLayer checked name="OpenStreetMap">
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+              url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
+            />
+          </LayersControl.BaseLayer>
 
-        {/* Satellite layer */}
-        <LayersControl.BaseLayer name="Satellite">
-          <TileLayer
-            attribution='&copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
-            url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
-          />
-        </LayersControl.BaseLayer>
+          {/* Satellite layer */}
+          <LayersControl.BaseLayer name="Satellite">
+            <TileLayer
+              attribution='&copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+              url="https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+            />
+          </LayersControl.BaseLayer>
 
-        {/* Terrain layer */}
-        <LayersControl.BaseLayer name="Terrain">
-          <TileLayer
-            attribution='&copy; <a href="https://www.opentopomap.org">OpenTopoMap</a>'
-            url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
-          />
-        </LayersControl.BaseLayer>
+          {/* Terrain layer */}
+          <LayersControl.BaseLayer name="Terrain">
+            <TileLayer
+              attribution='&copy; <a href="https://www.opentopomap.org">OpenTopoMap</a>'
+              url="https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png"
+            />
+          </LayersControl.BaseLayer>
 
-        {/* Dark theme layer */}
-        <LayersControl.BaseLayer name="Dark">
-          <TileLayer
-            attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-            url="https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png"
-          />
-        </LayersControl.BaseLayer>
-      </LayersControl>
+          {/* Dark theme layer */}
+          <LayersControl.BaseLayer name="Dark">
+            <TileLayer
+              attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+              url="https://tiles.stadiamaps.com/tiles/alidade_smooth_dark/{z}/{x}/{y}{r}.png"
+            />
+          </LayersControl.BaseLayer>
+        </LayersControl>
 
-      {markers.map((marker, index) => (
-        <Marker key={index} position={marker.position}>
-          {marker.popup && (
-            <Popup className="rounded-lg shadow-lg">
-              <div className="font-medium">{marker.popup}</div>
-            </Popup>
-          )}
-        </Marker>
-      ))}
-      
-      {route && route.length >= 2 && (
-        <Polyline
-          positions={route}
-          color="#3B82F6"
-          weight={4}
-          opacity={0.8}
-          className="animate-pulse"
-        />
+        {markers.map((marker, index) => (
+          <Marker key={index} position={marker.position}>
+            {marker.popup && (
+              <Popup className="rounded-lg shadow-lg">
+                <div className="font-medium">{marker.popup}</div>
+              </Popup>
+            )}
+          </Marker>
+        ))}
+        
+        {route && route.length >= 2 && (
+          <Polyline
+            positions={route}
+            color="#3B82F6"
+            weight={4}
+            opacity={0.8}
+            className="animate-pulse"
+          />
+        )}
+      </MapContainer>
+      {/* Day/Night overlay */}
+      {typeof isNight !== 'undefined' && isNight && (
+        <div style={{
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          width: '100%',
+          height: '100%',
+          background: 'rgba(20,20,40,0.35)',
+          pointerEvents: 'none',
+          zIndex: 9999
+        }} />
       )}
-    </MapContainer>
+    </div>
   );
 }
