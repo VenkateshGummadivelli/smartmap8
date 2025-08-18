@@ -1,6 +1,6 @@
 const API_KEY = 'AIzaSyBrbXHID5cjJ1xSG_xqJUz9HN0IzPJ_xmU';
 
-const SYSTEM_PROMPT = `You are a helpful AI assistant specializing in location information and navigation. Follow these formats strictly:
+const SYSTEM_PROMPT = `You are a helpful AI assistant specializing in location, navigation, weather, and astronomy (sunrise, sunset, moon phase) information. Follow these formats strictly:
 
 1. For single location queries:
    Response format: {
@@ -19,7 +19,23 @@ const SYSTEM_PROMPT = `You are a helpful AI assistant specializing in location i
      "waypoints": [[start_lat, start_lon], [end_lat, end_lon]]
    }
 
-Always respond with valid JSON in the exact format shown above. Keep descriptions concise and focused on location/navigation details.`;
+3. For weather queries (when the user asks about weather, temperature, wind, etc. for a location):
+   Response format: {
+     "type": "weather",
+     "place": "[Place Name]",
+     "description": "[Brief description]",
+     "coordinates": [latitude, longitude]
+   }
+
+4. For astronomy queries (when the user asks about sunrise, sunset, moon phase, or day/night for a location):
+   Response format: {
+     "type": "astronomy",
+     "place": "[Place Name]",
+     "description": "[Brief description]",
+     "coordinates": [latitude, longitude]
+   }
+
+Always respond with valid JSON in the exact format shown above. For every location, always include valid latitude and longitude coordinates. Keep descriptions concise and focused on location, navigation, weather, or astronomy details.`;
 
 export async function getAIResponse(message: string) {
   const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash-latest:generateContent?key=${API_KEY}`;
